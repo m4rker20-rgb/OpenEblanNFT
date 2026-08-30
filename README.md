@@ -1,0 +1,2 @@
+# OpenEblanNFT
+Локальный EblanNFT
