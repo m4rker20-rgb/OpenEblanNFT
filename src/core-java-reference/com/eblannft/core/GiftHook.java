@@ -142,6 +142,25 @@ final class GiftHook {
     private final Set<Long> spamBarHidden = Collections.synchronizedSet(new HashSet());
     private final Set<Long> resolveTried = Collections.synchronizedSet(new HashSet());
 
+    private long currentBuyDialogId() {
+        Class<?> cls;
+        Object call;
+        Class[] clsArr = new Class[0];
+        Object[] objArr = new Object[0];
+        Object callStatic = Refl.callStatic("org.telegram.ui.LaunchActivity", "getLastFragment", clsArr, objArr);
+        if (callStatic == null) {
+            callStatic = Refl.callStatic("org.telegram.ui.LaunchActivity", "getSafeLastFragment", clsArr, objArr);
+        }
+        if (callStatic == null || (cls = Refl.cls("org.telegram.ui.ChatActivity")) == null || !cls.isInstance(callStatic) || (call = Refl.call(callStatic, "getDialogId", new Class[0], new Object[0])) == null || !(call instanceof Number)) {
+            return 0L;
+        }
+        long longValue = ((Number) call).longValue();
+        if (longValue == this.myId || longValue == 0) {
+            return 0L;
+        }
+        return longValue;
+    }
+
     private static final class ForeignCache {
         HashMap<String, Object> byB64;
         int giftCount;
@@ -1704,7 +1723,7 @@ final class GiftHook {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void interceptBuy(XC_MethodHook.MethodHookParam methodHookParam) {
-        long j;
+        long currentBuyDialogId;
         Object[] objArr = methodHookParam.args;
         if (objArr == null || objArr.length < 2 || this.store == null) {
             return;
@@ -1715,8 +1734,8 @@ final class GiftHook {
             return;
         }
         this.buySeen++;
-        final long j2 = Refl.getLong(obj, "gift_id");
-        final long j3 = Refl.getLong(obj, "num");
+        final long j = Refl.getLong(obj, "gift_id");
+        final long j2 = Refl.getLong(obj, "num");
         final String strOf = strOf(Refl.get(obj, "slug"));
         String strOf2 = strOf(Refl.get(obj, "title"));
         if (strOf2.isEmpty()) {
@@ -1726,19 +1745,19 @@ final class GiftHook {
         int i = 0;
         while (true) {
             if (i >= objArr.length) {
-                j = 0;
+                currentBuyDialogId = currentBuyDialogId();
                 break;
             }
             Object obj2 = objArr[i];
             if (obj2 instanceof Long) {
-                j = ((Long) obj2).longValue();
-                if (j != 0 && j != this.myId) {
+                currentBuyDialogId = ((Long) obj2).longValue();
+                if (currentBuyDialogId != 0 && currentBuyDialogId != this.myId) {
                     break;
                 }
             }
             i++;
         }
-        final boolean z = (j == 0 || j == this.myId || this.sync == null) ? false : true;
+        final boolean z = (currentBuyDialogId == 0 || currentBuyDialogId == this.myId || this.sync == null) ? false : true;
         final String serializeUniqueGift = GiftCodec.serializeUniqueGift(obj);
         if (serializeUniqueGift == null || serializeUniqueGift.isEmpty()) {
             this.lastBuyDiag = "buy serialize FAIL slug=" + strOf + " (" + GiftCodec.lastError + ")";
@@ -1757,12 +1776,12 @@ final class GiftHook {
             i2++;
         }
         final String str = strOf2;
-        final long j4 = j;
+        final long j3 = currentBuyDialogId;
         Thread thread = new Thread(new Runnable() { // from class: com.eblannft.core.GiftHook.22
             @Override // java.lang.Runnable
             public void run() {
                 try {
-                    GiftHook.this.buyPersist(serializeUniqueGift, j2, j3, strOf, str, extractFormPrice, j4, z);
+                    GiftHook.this.buyPersist(serializeUniqueGift, j, j2, strOf, str, extractFormPrice, j3, z);
                 } catch (Throwable th) {
                     GiftHook.this.lastError = "buyBg: " + Main.stringify(th);
                 }
@@ -1853,7 +1872,11 @@ final class GiftHook {
             GiftReveal giftReveal2 = this.reveal;
             if (giftReveal2 != null) {
                 try {
-                    giftReveal2.showPurchase(serializeUniqueGift, j3);
+                    if (j4 > 0) {
+                        giftReveal2.showBoughtFor(serializeUniqueGift, j4, j3, true);
+                    } else {
+                        giftReveal2.showPurchase(serializeUniqueGift, j3);
+                    }
                 } catch (Throwable th4) {
                     this.lastError = "buyReveal: " + Main.stringify(th4);
                 }

@@ -4063,6 +4063,122 @@
     return-object v0
 .end method
 
+.method private currentBuyDialogId()J
+    .registers 6
+
+    const/4 v0, 0x0
+
+    new-array v3, v0, [Ljava/lang/Class;
+
+    new-array v4, v0, [Ljava/lang/Object;
+
+    const-string v1, "org.telegram.ui.LaunchActivity"
+
+    const-string v2, "getLastFragment"
+
+    invoke-static {v1, v2, v3, v4}, Lcom/eblannft/core/Refl;->callStatic(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    if-nez v0, :cond_eblok
+
+    const-string v2, "getSafeLastFragment"
+
+    invoke-static {v1, v2, v3, v4}, Lcom/eblannft/core/Refl;->callStatic(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    :cond_eblok
+    if-eqz v0, :cond_eblf1
+
+    const-string v1, "org.telegram.ui.ChatActivity"
+
+    invoke-static {v1}, Lcom/eblannft/core/Refl;->cls(Ljava/lang/String;)Ljava/lang/Class;
+
+    move-result-object v1
+
+    if-eqz v1, :cond_eblf2
+
+    invoke-virtual {v1, v0}, Ljava/lang/Class;->isInstance(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_eblf3
+
+    const/4 v2, 0x0
+
+    new-array v3, v2, [Ljava/lang/Class;
+
+    new-array v4, v2, [Ljava/lang/Object;
+
+    const-string v2, "getDialogId"
+
+    invoke-static {v0, v2, v3, v4}, Lcom/eblannft/core/Refl;->call(Ljava/lang/Object;Ljava/lang/String;[Ljava/lang/Class;[Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_eblf4
+
+    instance-of v2, v0, Ljava/lang/Number;
+
+    if-eqz v2, :cond_eblf5
+
+    check-cast v0, Ljava/lang/Number;
+
+    invoke-virtual {v0}, Ljava/lang/Number;->longValue()J
+
+    move-result-wide v0
+
+    iget-wide v2, v5, Lcom/eblannft/core/GiftHook;->myId:J
+
+    cmp-long v4, v0, v2
+
+    if-eqz v4, :cond_eblf6
+
+    const-wide/16 v2, 0x0
+
+    cmp-long v4, v0, v2
+
+    if-eqz v4, :cond_eblf7
+
+    return-wide v0
+
+    :cond_eblf1
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf2
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf3
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf4
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf5
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf6
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+
+    :cond_eblf7
+    const-wide/16 v0, 0x0
+
+    return-wide v0
+.end method
+
 .method private buyPersist(Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;JJZ)V
     .registers 29
 
@@ -4571,7 +4687,30 @@
 
     .line 1224
     :try_start_1b0
+    const-wide/16 v2, 0x0
+
+    cmp-long v2, p10, v2
+
+    if-lez v2, :cond_eblchat
+
+    move-object v6, v0
+
+    move-object v7, v5
+
+    move-wide/from16 v8, p10
+
+    move-wide v10, v14
+
+    const/4 v12, 0x1
+
+    invoke-virtual/range {v6 .. v12}, Lcom/eblannft/core/GiftReveal;->showBoughtFor(Ljava/lang/String;JJZ)V
+
+    goto :goto_eblchat
+
+    :cond_eblchat
     invoke-virtual {v0, v5, v14, v15}, Lcom/eblannft/core/GiftReveal;->showPurchase(Ljava/lang/String;J)V
+
+    :goto_eblchat
     :try_end_1b3
     .catchall {:try_start_1b0 .. :try_end_1b3} :catchall_1b4
 
@@ -12153,7 +12292,9 @@
     goto :goto_64
 
     :cond_83
-    move-wide/from16 v5, v17
+    invoke-direct {v1}, Lcom/eblannft/core/GiftHook;->currentBuyDialogId()J
+
+    move-result-wide v5
 
     :goto_85
     cmp-long v4, v5, v17
